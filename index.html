@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -9,17 +10,42 @@
   <title>Кошторис</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; }
-    body { font-family: Arial, sans-serif; background: #f2f4f7; }
-    iframe { width: 100%; height: 100%; border: 0; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f2f4f7;
+      color: #202124;
+      text-align: center;
+    }
+    .container {
+      max-width: 400px;
+      margin: 60px auto;
+      padding: 30px 20px;
+      background: white;
+      border-radius: 14px;
+    }
+    h1 { font-size: 25px; }
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 15px 25px;
+      background: #1769aa;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
-
-<iframe
-  src="https://script.google.com/macros/s/AKfycbyRSuGGt83_Q-6U4-8k8eF8sZMIn98q_42LndFWhgrg/dev"
-  allow="clipboard-read; clipboard-write">
-</iframe>
-
+  <div class="container">
+    <h1>КОШТОРИС РОБІТ</h1>
+    <p>Розрахунок вартості робіт</p>
+    <a href="https://script.google.com/macros/s/AKfycbyRSuGGt83_Q-6U4-8k8eF8sZMIn98q_42LndFWhgrg/dev">
+      ВІДКРИТИ КОШТОРИС
+    </a>
+  </div>
 </body>
 </html>
+
