@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -13,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
 
-  <title>Кошторис робіт</title>
+  <title>Кошторис</title>
 
   <style>
     * {
@@ -43,22 +44,13 @@
         navigator.serviceWorker.register('./service-worker.js');
       });
     }
-
-    window.addEventListener('load', function() {
-      setTimeout(function() {
-        window.location.replace(
-          'https://script.google.com/macros/s/AKfycbxYkuFzmFExDwZ7X10U5d7dfDaqJ9VzUaB3pgye8N7ROvCEMdXIu08ch81h4MTmA-pz/exec'
-        );
-      }, 1000);
-    });
   </script>
 </head>
 
 <body>
   <div>
     <h2>КОШТОРИС РОБІТ</h2>
-    <p>Завантаження кошторису...</p>
+    <p>Перевірка встановлення програми</p>
   </div>
 </body>
 </html>
-
