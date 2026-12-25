@@ -2,7 +2,7 @@
   "name": "Кошторис робіт",
   "short_name": "Кошторис",
   "description": "Розрахунок вартості робіт",
-  "start_url": "https://script.google.com/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f2f4f7",
   "theme_color": "#1769aa",
