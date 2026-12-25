@@ -1,4 +1,5 @@
-const CACHE_NAME = 'koshtorys-v1';
+
+const CACHE_NAME = 'koshtorys-v2';
 
 const FILES = [
   './',
@@ -33,9 +34,7 @@ self.addEventListener('fetch', event => {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(event.request).then(response =>
-        response || fetch(event.request)
-      )
+      fetch(event.request).catch(() => caches.match(event.request))
     );
   }
 });
