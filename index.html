@@ -1,15 +1,25 @@
 
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1769aa">
+
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+
   <title>Кошторис</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 20px;
@@ -18,6 +28,7 @@
       color: #202124;
       text-align: center;
     }
+
     .container {
       max-width: 400px;
       margin: 60px auto;
@@ -25,7 +36,11 @@
       background: white;
       border-radius: 14px;
     }
-    h1 { font-size: 25px; }
+
+    h1 {
+      font-size: 25px;
+    }
+
     a {
       display: inline-block;
       margin-top: 20px;
@@ -37,15 +52,24 @@
       font-weight: bold;
     }
   </style>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+  </script>
 </head>
+
 <body>
   <div class="container">
     <h1>КОШТОРИС РОБІТ</h1>
     <p>Розрахунок вартості робіт</p>
+
     <a href="https://script.google.com/macros/s/AKfycbyuFGW5mwnBTBXb3A3L0nPAw83d5pKfBFDAXKrW-uuPZXY0IKs7a5R57_g5puiQZn_r/exec">
       ВІДКРИТИ КОШТОРИС
     </a>
   </div>
 </body>
 </html>
-
