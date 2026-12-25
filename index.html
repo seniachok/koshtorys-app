@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -8,7 +9,6 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-192.png">
 
-  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
 
   <title>Кошторис робіт</title>
@@ -28,10 +28,34 @@
       background: #f2f4f7;
       color: #202124;
       text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 360px;
+    }
+
+    h2 {
+      margin-bottom: 12px;
     }
 
     p {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 28px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #1769aa;
+      color: white;
       font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
     }
   </style>
 
@@ -42,20 +66,21 @@
       });
     }
 
-    window.addEventListener('load', function() {
-      setTimeout(function() {
-        window.location.replace(
-          'https://script.google.com/macros/s/AKfycbxYkuFzmFExDwZ7X10U5d7dfDaqJ9VzUaB3pgye8N7ROvCEMdXIu08ch81h4MTmA-pz/exec'
-        );
-      }, 1000);
-    });
+    function openEstimate() {
+      window.location.href =
+        'https://script.google.com/macros/s/AKfycbxYkuFzmFExDwZ7X10U5d7dfDaqJ9VzUaB3pgye8N7ROvCEMdXIu08ch81h4MTmA-pz/exec';
+    }
   </script>
 </head>
 
 <body>
-  <div>
+  <div class="container">
     <h2>КОШТОРИС РОБІТ</h2>
-    <p>Завантаження кошторису...</p>
+    <p>Розрахунок вартості виконаних робіт</p>
+
+    <button onclick="openEstimate()">
+      ВІДКРИТИ КОШТОРИС
+    </button>
   </div>
 </body>
 </html>
