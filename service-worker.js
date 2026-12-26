@@ -1,4 +1,3 @@
-```javascript
 const CACHE_NAME = 'koshtorys-v11';
 
 const FILES = [
