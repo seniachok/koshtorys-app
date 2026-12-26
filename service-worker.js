@@ -1,6 +1,6 @@
 
 
-const CACHE_NAME = 'koshtorys-v5';
+const CACHE_NAME = 'koshtorys-v6';
 
 const FILES = [
   './',
