@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -13,7 +14,9 @@
   <title>Кошторис робіт</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     :root {
       color-scheme: light;
@@ -96,7 +99,9 @@
       text-align: left;
     }
 
-    th { background: var(--header); }
+    th {
+      background: var(--header);
+    }
 
     input {
       width: 85px;
@@ -124,9 +129,17 @@
       cursor: wait;
     }
 
-    .excel { background: #218838; }
-    .pdf { background: #c0392b; }
-    .clear { background: #666; }
+    .excel {
+      background: #218838;
+    }
+
+    .pdf {
+      background: #c0392b;
+    }
+
+    .clear {
+      background: #666;
+    }
 
     .total {
       font-size: 23px;
@@ -135,14 +148,23 @@
       margin: 22px 0;
     }
 
-    .muted { color: var(--muted); }
-    .hidden { display: none; }
+    .muted {
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
       margin-top: 15px;
+    }
+
+    .bottom-panel {
+      background: var(--card);
     }
 
     .update-notice {
@@ -161,17 +183,125 @@
       border-color: #75602d;
     }
 
-    .update-notice button { margin-top: 8px; }
+    .update-notice button {
+      margin-top: 8px;
+    }
+
+    /* МОБИЛЬНЫЙ ИНТЕРФЕЙС */
 
     @media(max-width:600px) {
-      body { padding: 7px; }
-      .container { padding: 10px; }
+      body {
+        padding: 7px;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .container {
+        width: 100%;
+        height: 100%;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 10px;
+      }
+
+      .top-bar {
+        flex-shrink: 0;
+        margin-bottom: 5px;
+      }
+
+      h1 {
+        flex-shrink: 0;
+        font-size: 22px;
+        margin-top: 8px;
+        margin-bottom: 18px;
+      }
+
+      #updateNotice,
+      #login,
+      #message {
+        flex-shrink: 0;
+      }
+
+      #app:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      #role {
+        flex-shrink: 0;
+        margin: 0 0 8px;
+      }
+
+      .materials-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--header);
+      }
+
       th, td {
-        padding: 8px 4px;
+        padding: 9px 5px;
         font-size: 12px;
       }
-      button { flex: 1 1 45%; }
-      h1 { font-size: 22px; }
+
+      td input {
+        width: 76px;
+        padding: 9px 5px;
+        font-size: 16px;
+      }
+
+      .bottom-panel {
+        flex-shrink: 0;
+        padding-top: 7px;
+        padding-bottom: max(5px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+      }
+
+      .total {
+        font-size: 21px;
+        text-align: center;
+        margin: 5px 0 8px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+        margin-top: 5px;
+      }
+
+      .actions button {
+        width: 100%;
+        min-height: 43px;
+        margin: 0;
+        padding: 10px 5px;
+        font-size: 13px;
+      }
+
+      .actions .clear {
+        grid-column: 1 / -1;
+      }
     }
   </style>
 </head>
@@ -191,9 +321,10 @@
   </div>
 
   <h1>КОШТОРИС РОБІТ</h1>
+
   <div style="text-align:center; font-size:12px; color:#888; margin-top:-10px; margin-bottom:15px;">
-  Версія 1.0.1
-</div>
+    Версія 1.0.1
+  </div>
 
   <div id="updateNotice" class="update-notice hidden">
     <strong>Доступна нова версія програми!</strong>
@@ -210,31 +341,35 @@
   <div id="app" class="hidden">
     <p id="role" class="muted"></p>
 
-    <table>
-      <thead>
-        <tr id="headers"></tr>
-      </thead>
-      <tbody id="materials"></tbody>
-    </table>
-
-    <div class="total">
-      Разом: <span id="total">0,00</span> грн
+    <div class="materials-scroll">
+      <table>
+        <thead>
+          <tr id="headers"></tr>
+        </thead>
+        <tbody id="materials"></tbody>
+      </table>
     </div>
 
-    <div class="actions">
-      <button class="excel" id="excelButton"
-        onclick="downloadFile('xlsx')">
-        Скачать Excel
-      </button>
+    <div class="bottom-panel">
+      <div class="total">
+        Разом: <span id="total">0,00</span> грн
+      </div>
 
-      <button class="pdf" id="pdfButton"
-        onclick="downloadFile('pdf')">
-        Скачать PDF
-      </button>
+      <div class="actions">
+        <button class="excel" id="excelButton"
+          onclick="downloadFile('xlsx')">
+          Скачать Excel
+        </button>
 
-      <button class="clear" onclick="clearCalculation()">
-        Очистити
-      </button>
+        <button class="pdf" id="pdfButton"
+          onclick="downloadFile('pdf')">
+          Скачать PDF
+        </button>
+
+        <button class="clear" onclick="clearCalculation()">
+          Очистити
+        </button>
+      </div>
     </div>
   </div>
 
