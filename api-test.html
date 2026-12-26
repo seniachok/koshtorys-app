@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Перевірка API</title>
+</head>
+<body>
+  <h2>Перевірка зв'язку з кошторисом</h2>
+  <button onclick="testAPI()">Перевірити з'єднання</button>
+  <p id="result">Очікування перевірки...</p>
+
+  <iframe name="apiFrame" style="display:none"></iframe>
+
+  <form
+    id="apiForm"
+    method="POST"
+    target="apiFrame"
+    action="https://script.google.com/macros/s/AKfycbz8c9xbs3B-THsTBlzKr6TDRibrsFh5V4W7Hez26rsA0frhYhKVBLpMTCknwvTXwOV0/exec">
+
+    <input type="hidden" name="requestId" id="requestId">
+    <input type="hidden" name="payload" id="payload">
+  </form>
+
+  <script>
+    function testAPI() {
+      const id = String(Date.now());
+
+      document.getElementById('result').textContent =
+        'Перевіряємо...';
+
+      document.getElementById('requestId').value = id;
+
+      document.getElementById('payload').value =
+        JSON.stringify({ action: 'test' });
+
+      window.addEventListener('message', function handler(event) {
+        if (!event.data ||
+            event.data.source !== 'koshtorys-api' ||
+            event.data.requestId !== id) return;
+
+        window.removeEventListener('message', handler);
+
+        document.getElementById('result').textContent =
+          event.data.response.success
+            ? 'Зв’язок працює! API відповідає.'
+            : 'Помилка: ' + event.data.response.error;
+      });
+
+      document.getElementById('apiForm').submit();
+    }
+  </script>
+</body>
+</html>
