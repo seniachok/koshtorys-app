@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -165,26 +165,6 @@
       background: var(--card);
     }
 
-    .update-notice {
-      background: #fff3cd;
-      color: #664d03;
-      border: 1px solid #ffecb5;
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 15px;
-      text-align: center;
-    }
-
-    body[data-theme="dark"] .update-notice {
-      background: #493d20;
-      color: #ffe6a0;
-      border-color: #75602d;
-    }
-
-    .update-notice button {
-      margin-top: 8px;
-    }
-
     /* МОБИЛЬНЫЙ ИНТЕРФЕЙС */
 
     @media(max-width:600px) {
@@ -217,17 +197,14 @@
         margin-bottom: 18px;
       }
 
-      #updateNotice,
       #login {
         flex-shrink: 0;
       }
 
-      /* Пустое сообщение не занимает место */
       #message:empty {
         display: none !important;
       }
 
-      /* Сообщение показывается только при наличии текста */
       #message:not(:empty) {
         display: block;
         flex-shrink: 0;
@@ -334,13 +311,7 @@
   <h1>КОШТОРИС РОБІТ</h1>
 
   <div style="text-align:center; font-size:12px; color:#888; margin-top:-10px; margin-bottom:15px;">
-    Версія 1.0.2
-  </div>
-
-  <div id="updateNotice" class="update-notice hidden">
-    <strong>Доступна нова версія програми!</strong>
-    <br>
-    <button onclick="confirmUpdate()">Оновити сторінку</button>
+    Версія 1.0.3
   </div>
 
   <div id="login">
@@ -401,32 +372,6 @@
 
 <script>
   // ==================================
-  // ВЕРСИЯ ПРИЛОЖЕНИЯ
-  // ==================================
-
-  const APP_VERSION = '1.0.2';
-  const APP_VERSION_KEY = 'koshtorys_app_version';
-
-  function checkAppVersion() {
-    const previousVersion = localStorage.getItem(APP_VERSION_KEY);
-
-    if (!previousVersion) {
-      localStorage.setItem(APP_VERSION_KEY, APP_VERSION);
-      return;
-    }
-
-    if (previousVersion !== APP_VERSION) {
-      document.getElementById('updateNotice')
-        .classList.remove('hidden');
-    }
-  }
-
-  function confirmUpdate() {
-    localStorage.setItem(APP_VERSION_KEY, APP_VERSION);
-    window.location.reload();
-  }
-
-  // ==================================
   // ТЕМА ОФОРМЛЕНИЯ
   // ==================================
 
@@ -457,14 +402,21 @@
     '(prefers-color-scheme: dark)'
   );
 
-  colorScheme.addEventListener('change', function() {
-    if ((localStorage.getItem(THEME_KEY) || 'auto') === 'auto') {
-      applyTheme();
-    }
-  });
+  if (colorScheme.addEventListener) {
+    colorScheme.addEventListener('change', function() {
+      if ((localStorage.getItem(THEME_KEY) || 'auto') === 'auto') {
+        applyTheme();
+      }
+    });
+  } else if (colorScheme.addListener) {
+    colorScheme.addListener(function() {
+      if ((localStorage.getItem(THEME_KEY) || 'auto') === 'auto') {
+        applyTheme();
+      }
+    });
+  }
 
   applyTheme();
-  checkAppVersion();
 
   // ==================================
   // СВЯЗЬ С GOOGLE APPS SCRIPT API
@@ -823,13 +775,41 @@
     });
 </script>
 
+<!-- АВТОМАТИЧЕСКОЕ ОБНОВЛЕНИЕ PWA -->
 <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./service-worker.js');
+
+    let refreshing = false;
+    const hadController = !!navigator.serviceWorker.controller;
+
+    // Перезагрузка при активации новой версии
+    navigator.serviceWorker.addEventListener(
+      'controllerchange',
+      function() {
+        if (hadController && !refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      }
+    );
+
+    window.addEventListener('load', async function() {
+      try {
+        const registration = await navigator.serviceWorker.register(
+          './service-worker.js',
+          { updateViaCache: 'none' }
+        );
+
+        // Проверяем наличие новой версии при каждом запуске
+        await registration.update();
+
+      } catch (error) {
+        console.error('Помилка оновлення:', error);
+      }
     });
   }
 </script>
 
 </body>
 </html>
+```
