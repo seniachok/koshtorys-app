@@ -1,4 +1,5 @@
-const CACHE_NAME = 'koshtorys-v9';
+```javascript
+const CACHE_NAME = 'koshtorys-v11';
 
 const FILES = [
   './',
@@ -11,23 +12,28 @@ const FILES = [
 // Установка новой версии
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(FILES))
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.addAll(FILES);
+      await self.skipWaiting();
+    })()
   );
-
-  self.skipWaiting();
 });
 
-// Активация новой версии
+// Активация и удаление старого кэша
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
+    (async () => {
+      const keys = await caches.keys();
+
+      await Promise.all(
         keys
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -41,34 +47,34 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // Главную страницу всегда пытаемся получить из сети
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put('./', copy));
-          return response;
-        })
-        .catch(() => caches.match('./'))
-    );
-    return;
-  }
-
-  // Остальные файлы: сначала кэш, затем сеть
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+    (async () => {
+      try {
+        const response = await fetch(request);
 
-      return fetch(request).then(response => {
         if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put(request, copy));
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+
+          if (request.mode === 'navigate') {
+            await cache.put('./', response.clone());
+          }
         }
+
         return response;
-      });
-    })
+      } catch (error) {
+        const cached = await caches.match(request);
+
+        if (cached) return cached;
+
+        if (request.mode === 'navigate') {
+          const home = await caches.match('./');
+          if (home) return home;
+        }
+
+        throw error;
+      }
+    })()
   );
 });
+```
