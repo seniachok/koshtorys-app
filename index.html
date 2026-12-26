@@ -135,6 +135,10 @@
       background: #c0392b;
     }
 
+    .worklist {
+      background: #7250a1;
+    }
+
     .clear {
       background: #666;
     }
@@ -286,10 +290,6 @@
         padding: 10px 5px;
         font-size: 13px;
       }
-
-      .actions .clear {
-        grid-column: 1 / -1;
-      }
     }
   </style>
 </head>
@@ -311,7 +311,7 @@
   <h1>КОШТОРИС РОБІТ</h1>
 
   <div style="text-align:center; font-size:12px; color:#888; margin-top:-10px; margin-bottom:15px;">
-    Версія 1.0.3
+    Версія 1.0.4
   </div>
 
   <div id="login">
@@ -338,6 +338,7 @@
       </div>
 
       <div class="actions">
+
         <button class="excel" id="excelButton"
           onclick="downloadFile('xlsx')">
           Скачать Excel
@@ -348,9 +349,16 @@
           Скачать PDF
         </button>
 
-        <button class="clear" onclick="clearCalculation()">
-          Очистити
+        <button class="worklist" id="workListButton"
+          onclick="shareWorkList()">
+          Список робіт
         </button>
+
+        <button class="clear" id="clearButton"
+          onclick="clearCalculation()">
+          Стерти
+        </button>
+
       </div>
     </div>
   </div>
@@ -667,7 +675,42 @@
       total.toFixed(2).replace('.', ',');
   }
 
-  // Скачать Excel или PDF
+  // ==================================
+  // РАБОТА С ФАЙЛАМИ
+  // ==================================
+
+  // Преобразование Base64 в Blob
+  function resultToBlob(result) {
+    const binary = atob(result.base64);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+
+    return new Blob([bytes], {
+      type: result.mimeType
+    });
+  }
+
+  // Скачивание файла
+  function saveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+    }, 60000);
+  }
+
+  // Скачать полный Excel или PDF
   function downloadFile(format) {
     const items = collectItems();
 
@@ -677,7 +720,7 @@
     }
 
     setButtonsDisabled(true);
-    showMessage('');
+    showMessage('Створення файлу...');
 
     apiCall('exportCalculation', {
       token: sessionToken,
@@ -686,52 +729,93 @@
       calculationId: calculationId
     })
       .then(function(result) {
-        try {
-          const binary = atob(result.base64);
-          const bytes = new Uint8Array(binary.length);
-
-          for (let i = 0; i < binary.length; i++) {
-            bytes[i] = binary.charCodeAt(i);
-          }
-
-          const blob = new Blob([bytes], {
-            type: result.mimeType
-          });
-
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-
-          link.href = url;
-          link.download = result.filename;
-
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-
-          setTimeout(function() {
-            URL.revokeObjectURL(url);
-          }, 60000);
-
-          showMessage('');
-
-        } catch (error) {
-          showMessage(
-            'Файл створено, але завантаження не вдалося: ' +
-            error.message
-          );
-        }
-
-        setButtonsDisabled(false);
+        const blob = resultToBlob(result);
+        saveBlob(blob, result.filename);
+        showMessage('');
       })
-      .catch(function(error) {
+      .catch(showError)
+      .finally(function() {
         setButtonsDisabled(false);
-        showError(error);
       });
   }
 
-  // Очистка текущего расчёта
+  // ==================================
+  // СПИСОК РОБІТ И ОТПРАВКА
+  // ==================================
+
+  async function shareWorkList() {
+    const items = collectItems();
+
+    if (items.length === 0) {
+      alert('Вкажіть кількість хоча б однієї роботи');
+      return;
+    }
+
+    setButtonsDisabled(true);
+    showMessage('Створення списку робіт...');
+
+    try {
+      const result = await apiCall('exportWorkList', {
+        token: sessionToken,
+        items: items
+      });
+
+      const blob = resultToBlob(result);
+
+      const file = new File(
+        [blob],
+        result.filename,
+        { type: result.mimeType }
+      );
+
+      // Проверяем поддержку отправки файлов
+      if (
+        navigator.share &&
+        navigator.canShare &&
+        navigator.canShare({ files: [file] })
+      ) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Список робіт',
+            text: 'Список робіт'
+          });
+
+          showMessage('Файл передано в меню надсилання');
+
+        } catch (shareError) {
+          if (shareError.name === 'AbortError') {
+            showMessage('Надсилання скасовано');
+          } else {
+            saveBlob(blob, result.filename);
+            showMessage(
+              'Не вдалося відкрити меню надсилання. Файл завантажено.'
+            );
+          }
+        }
+
+      } else {
+        // Резервный вариант для браузеров без Web Share API
+        saveBlob(blob, result.filename);
+        showMessage(
+          'Ваш браузер не підтримує надсилання файлів. Файл завантажено.'
+        );
+      }
+
+    } catch (error) {
+      showError(error);
+
+    } finally {
+      setButtonsDisabled(false);
+    }
+  }
+
+  // ==================================
+  // ОЧИСТКА
+  // ==================================
+
   function clearCalculation() {
-    if (!confirm('Очистити поточний кошторис?')) return;
+    if (!confirm('Стерти всі введені кількості?')) return;
 
     document.querySelectorAll('#materials input').forEach(function(input) {
       input.value = '';
@@ -782,7 +866,6 @@
     let refreshing = false;
     const hadController = !!navigator.serviceWorker.controller;
 
-    // Перезагрузка при активации новой версии
     navigator.serviceWorker.addEventListener(
       'controllerchange',
       function() {
@@ -800,7 +883,6 @@
           { updateViaCache: 'none' }
         );
 
-        // Проверяем наличие новой версии при каждом запуске
         await registration.update();
 
       } catch (error) {
